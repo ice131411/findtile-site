@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindTile — 1–6 Pane File Manager &amp; Folder Sync for Mac</title>
+  <meta name="description" content="FindTile is a fast, native macOS file manager. Tile 1 to 6 folders in one window, compare directories side by side, preview sync plans, and undo entire batches in one click. 100% offline, pay once." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <!-- Open Graph / Social Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ice131411.github.io/findtile-site/" />
+  <meta property="og:title" content="FindTile — 1–6 Pane File Manager &amp; Folder Sync for Mac" />
+  <meta property="og:description" content="Tile 1 to 6 folders in one native Mac window. Compare folders, preview every sync action, and undo entire batches in one click. 100% offline, no subscription." />
+  <meta property="og:image" content="https://ice131411.github.io/findtile-site/og-cover.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FindTile — 1–6 Pane File Manager &amp; Folder Sync for Mac" />
+  <meta name="twitter:description" content="Tile 1 to 6 folders in one native Mac window. Compare folders, preview sync plans, and undo entire batches in one click. 100% offline, pay once." />
+  <meta name="twitter:image" content="https://ice131411.github.io/findtile-site/og-cover.png" />
+
+  <style>
+    :root {
+      --bg: #080c17;
+      --bg-elev: #0f1629;
+      --bg-card: #131c33;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(82, 137, 255, 0.42);
+      --text: #f3f6ff;
+      --muted: #9aa7c2;
+      --accent: #2563eb;
+      --accent-hover: #3b76ff;
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --green: #22c55e;
+      --radius: 16px;
+      --maxw: 1100px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -120px, rgba(37, 99, 235, 0.22), transparent 65%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    /* Sticky Navbar */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 12, 23, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { border-radius: 7px; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent); color: #fff !important; font-weight: 600;
+      padding: 8px 16px; border-radius: 10px; transition: background .15s;
+    }
+    .nav-cta:hover { background: var(--accent-hover); }
+
+    /* Hero */
+    .hero { padding: 72px 0 44px; text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--border-strong);
+      color: #b7d2ff; font-size: 13px; font-weight: 600; margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5.4vw, 60px); font-weight: 800; line-height: 1.08;
+      letter-spacing: -0.03em; max-width: 820px; margin: 0 auto 20px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #ffffff 30%, #80b3ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p.sub {
+      font-size: clamp(16px, 2vw, 20px); color: var(--muted);
+      max-width: 680px; margin: 0 auto 32px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 24px; border-radius: 12px; font-size: 16px; font-weight: 600;
+      transition: transform .12s, background .15s, border-color .15s; cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06); color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.11); }
+    .strike { opacity: 0.65; text-decoration: line-through; font-weight: 500; font-size: 14px; }
+    .micro-trust { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .micro-trust a { color: #8ab6ff; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Showcase */
+    .showcase { margin: 44px auto 0; max-width: 980px; }
+    .shot-tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px;
+    }
+    .shot-tab {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      color: var(--muted); padding: 8px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s;
+    }
+    .shot-tab:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
+    .shot-tab.active {
+      background: var(--accent-soft); color: #cfe2ff; border-color: var(--border-strong);
+    }
+    .shot-frame {
+      background: var(--bg-elev); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px; padding: 10px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    .shot-frame img {
+      width: 100%; height: auto; display: block; border-radius: 11px;
+    }
+    .shot-caption {
+      text-align: center; font-size: 14px; color: var(--muted); margin-top: 12px;
+    }
+
+    /* Stats Strip */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin: 64px 0;
+    }
+    .stat-card {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px 20px; text-align: center;
+    }
+    .stat-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .sec-head { text-align: center; max-width: 660px; margin: 0 auto 42px; }
+    .sec-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 16px; }
+
+    /* Features Grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+    }
+    .card h3 { font-size: 19px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.015em; }
+    .card p { color: var(--muted); font-size: 15px; }
+    .pill-tag {
+      display: inline-block; font-size: 12px; font-weight: 600; color: #8ab6ff;
+      background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; margin-bottom: 12px;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight { background: rgba(37, 99, 235, 0.11); }
+    tr.highlight td:first-child { font-weight: 700; color: #fff; }
+    .yes { color: var(--green); font-weight: 600; }
+
+    /* Pricing */
+    .pricing-card {
+      max-width: 520px; margin: 0 auto;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.14), rgba(15, 22, 41, 0.96));
+      border: 1px solid var(--border-strong); border-radius: 22px; padding: 36px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .price-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 14px 0 8px; }
+    .price-now { font-size: 52px; font-weight: 800; letter-spacing: -0.03em; }
+    .price-was { font-size: 22px; color: var(--muted); text-decoration: line-through; }
+    .price-note { font-size: 14px; color: #9ec0ff; margin-bottom: 24px; font-weight: 600; }
+    .perk-list { list-style: none; text-align: left; margin: 0 auto 28px; max-width: 380px; display: grid; gap: 10px; font-size: 15px; }
+    .perk-list li::before { content: "✓ "; color: var(--green); font-weight: 700; margin-right: 6px; }
+
+    /* FAQ */
+    .faq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .faq-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .faq-item h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .faq-item p { font-size: 14px; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0; margin-top: 40px;
+      font-size: 14px; color: var(--muted);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .foot-links { display: flex; gap: 20px; }
+    .foot-links a:hover { color: var(--text); }
+
+    @media (max-width: 820px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .faq-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="logo.svg" width="28" height="28" alt="FindTile logo" />
+        <span>FindTile</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#compare">Compare</a>
+        <a href="#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a class="nav-cta" href="https://liice.gumroad.com/l/findtile" target="_blank" rel="noopener">Get Pro — $7.99</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge">macOS 14+ · Apple Silicon &amp; Intel Native · 100% Offline</div>
+        <h1><span>1–6 Pane File Manager</span> &amp; Safe Folder Sync for Mac.</h1>
+        <p class="sub">
+          Stop juggling overlapping Finder windows. Keep source, working, delivery, and archive folders in one fast AppKit window — compare directories side by side, preview every sync action, and undo an entire batch in one click.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-secondary" href="FindTile-Trial.dmg" download>Download Free Trial (14 Days)</a>
+          <a class="btn btn-primary" href="https://liice.gumroad.com/l/findtile" target="_blank" rel="noopener">
+            Early Bird Lifetime — $7.99 <span class="strike">$14.99</span>
+          </a>
+        </div>
+        <p class="micro-trust">
+          No subscription · Zero telemetry · 14-day refund · Apple Notarized ·
+          <a href="https://apps.apple.com/app/id6848426014" target="_blank" rel="noopener">Also on Mac App Store</a>
+        </p>
+
+        <div class="showcase">
+          <div class="shot-tabs" role="tablist">
+            <button class="shot-tab active" data-img="shot-02-compare.jpg" data-cap="Side-by-side Folder Compare &amp; Sync Preview — instantly spot Newer, Older, and One-Side-Only items.">Compare &amp; Sync (Dark)</button>
+            <button class="shot-tab" data-img="shot-04-five.jpg" data-cap="5-Pane Tiled Grid — arrange source, delivery, archive, research, and design folders in a single window.">5-Pane Grid</button>
+            <button class="shot-tab" data-img="shot-01-transfer.jpg" data-cap="Dual-Pane Quick Transfer — copy, move, or swap files across panes with a single click or keyboard shortcut.">Dual-Pane Transfer</button>
+            <button class="shot-tab" data-img="shot-03-studio.jpg" data-cap="3-Pane Studio Layout — one wide icon preview pane over two list panes, or reverse the rows anytime.">3-Pane Studio</button>
+          </div>
+          <div class="shot-frame">
+            <img id="hero-shot" src="shot-02-compare.jpg" alt="FindTile macOS file manager screenshot" />
+          </div>
+          <p id="shot-cap" class="shot-caption">Side-by-side Folder Compare &amp; Sync Preview — instantly spot Newer, Older, and One-Side-Only items.</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-val">1–6 Panes</div>
+            <div class="stat-lbl">Including 3-pane &amp; 5-pane grids</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">100% Native</div>
+            <div class="stat-lbl">Pure Swift &amp; AppKit · Universal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">0 bytes</div>
+            <div class="stat-lbl">Uploaded · Zero analytics</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">$7.99</div>
+            <div class="stat-lbl">One-time lifetime · No sub</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Built for Real Multi-Folder Workflows</h2>
+          <p>Everything you wish macOS Finder had when organizing projects, shoots, repos, and deliverables — without Electron bloat.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill-tag">Flexible Layouts</span>
+            <h3>Tile 1 to 6 Panes in One Window</h3>
+            <p>Switch instantly between 1, 2, 3, 4, 5, or 6 panes. Use odd layouts like 1-wide-over-2 or 2-over-3 (and flip rows anytime), with independent tabs, view modes, and automatic session restore.</p>
+          </div>
+          <div class="card">
+            <span class="pill-tag">Safe Folder Sync</span>
+            <h3>Compare Folders &amp; Preview Before Syncing</h3>
+            <p>Compare any two panes by name, size, and modification date. Filter All, One Side Only, Different, or Matches — then review the exact list of files to copy, update, or move to Trash before confirming.</p>
+          </div>
+          <div class="card">
+            <span class="pill-tag">Peace of Mind</span>
+            <h3>One-Click Batch Undo (⌘Z)</h3>
+            <p>Changed your mind after a sync or multi-file transfer? Press Command-Z to reverse the entire completed batch safely when files have not been modified since the operation.</p>
+          </div>
+          <div class="card">
+            <span class="pill-tag">Power Tools</span>
+            <h3>Batch Rename, Quick Look, Tags &amp; ZIP</h3>
+            <p>Rename dozens of files at once with live preview, inspect with Spacebar Quick Look, manage Finder color tags, compress ZIP archives, and fly through panes with Control-Tab and native macOS shortcuts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="container">
+        <div class="sec-head">
+          <h2>How FindTile Compares</h2>
+          <p>A focused, lightweight native Mac file manager priced fairly for indie creators and developers.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Pricing</th>
+                <th>Max Panes</th>
+                <th>Sync Preview &amp; Batch Undo</th>
+                <th>100% Offline</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight">
+                <td>FindTile</td>
+                <td>$7.99 Early Bird (One-Time)</td>
+                <td>1–6 Panes (incl. 3 &amp; 5 grids)</td>
+                <td class="yes">✓ Built-in</td>
+                <td class="yes">✓ Yes</td>
+              </tr>
+              <tr>
+                <td>ForkLift</td>
+                <td>$19.95 + annual update renewal</td>
+                <td>2 Panes</td>
+                <td>Sync preview (no batch undo)</td>
+                <td>Mostly (Remote/FTP focus)</td>
+              </tr>
+              <tr>
+                <td>Commander One</td>
+                <td>$29.99 Pro Pack</td>
+                <td>2 Panes</td>
+                <td>No built-in sync preview</td>
+                <td>Remote/Cloud focus</td>
+              </tr>
+              <tr>
+                <td>QSpace</td>
+                <td>$23.99+ (with paid extensions)</td>
+                <td>Up to 4 Panes</td>
+                <td>No built-in folder sync</td>
+                <td>Yes (with cloud extensions)</td>
+              </tr>
+              <tr>
+                <td>macOS Finder</td>
+                <td>Built-in</td>
+                <td>1 Pane per window</td>
+                <td>None</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Pay Once. Own It Forever.</h2>
+          <p>Try FindTile free for 14 days, or grab the Early Bird lifetime license while launch pricing is active.</p>
+        </div>
+        <div class="pricing-card">
+          <span class="pill-tag">Early Bird Launch Offer</span>
+          <h3>FindTile Pro — Lifetime License</h3>
+          <div class="price-row">
+            <span class="price-now">$7.99</span>
+            <span class="price-was">$14.99</span>
+          </div>
+          <p class="price-note">One-time payment · No recurring fees</p>
+          <ul class="perk-list">
+            <li>Unlocked FindTile Pro Universal DMG (Apple Silicon &amp; Intel)</li>
+            <li>All 1–6 pane layouts, folder compare, sync preview &amp; batch undo</li>
+            <li>All v1.x updates included free</li>
+            <li>100% offline — no account, no license server pings</li>
+            <li>14-day no-questions-asked refund guarantee</li>
+          </ul>
+          <a class="btn btn-primary" style="width:100%;" href="https://liice.gumroad.com/l/findtile" target="_blank" rel="noopener">Get FindTile Pro — $7.99</a>
+          <p class="micro-trust" style="margin-top:14px;">
+            Want to test first? <a href="FindTile-Trial.dmg" download>Download the 14-day Free Trial DMG</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-grid">
+          <div class="faq-item">
+            <h4>What Macs are supported?</h4>
+            <p>FindTile ships as a Universal binary (native Apple Silicon &amp; Intel) for macOS 14.0 Sonoma and later, signed with an Apple Developer ID and notarized by Apple.</p>
+          </div>
+          <div class="faq-item">
+            <h4>Does FindTile send any data to the cloud?</h4>
+            <p>Never. FindTile runs 100% locally on your Mac with zero analytics, zero telemetry, zero ads, and no account required.</p>
+          </div>
+          <div class="faq-item">
+            <h4>How does Folder Compare &amp; Batch Undo work?</h4>
+            <p>Comparison checks file names, sizes, and modification dates, then previews every copy, update, or Trash action before running. Command-Z reverses the completed batch if the files have not changed since.</p>
+          </div>
+          <div class="faq-item">
+            <h4>What is your refund policy?</h4>
+            <p>Direct purchases via Gumroad include a 14-day no-questions-asked refund policy. Just email our support address with your receipt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <div>© 2026 FindTile. Built natively for macOS.</div>
+      <div class="foot-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="support.html">Support</a>
+        <a href="https://apps.apple.com/app/id6848426014" target="_blank" rel="noopener">Mac App Store</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.shot-tab');
+    const img = document.getElementById('hero-shot');
+    const cap = document.getElementById('shot-cap');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        img.src = tab.dataset.img;
+        cap.textContent = tab.dataset.cap;
+      });
+    });
+  </script>
+</body>
+</html>
